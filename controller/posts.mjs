@@ -15,3 +15,29 @@ export async function getPosts(req, res) {
     const data = await  (userid ? postRepository.getAllByUserid(userid) : postRepository.getAll())
     res.status(200).json(data)
 }
+
+// 아이디로 포스트를 가져오는 함수
+export async function getPost(req, res) {
+    const id = req.params.id
+    const post = await postRepository.getById(id)
+    if(post) {
+        res.status(200).json(post)
+    } else {
+        res.status(404).json({message: `${id}의 포스트가 없습니다`})
+    }
+}
+
+
+// 아이디로 포스트 내용을 삭제하는 함수
+export async function deletePost(req, res) {
+    const id = req.params.id
+    const post = await postRepository.getById(id)
+    if(!post) {
+        return res.status(404).json({ message: `${id}의 포스트가 없습니다`})
+    }
+    if(post.idx !== req.id) {
+        return res.sendStatus(403)
+    }
+    await postRepository.remove(id)
+    res.sendStatus(204)
+}
