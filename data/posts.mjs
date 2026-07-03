@@ -1,4 +1,4 @@
-import MongoDB, { ObjectId } from "mongodb"
+import MongoDB, { ObjectId, ReturnDocument } from "mongodb"
 import * as UserRepository from "./auth.mjs"
 import { getPosts } from "../db/database.mjs"
 
@@ -37,6 +37,15 @@ export async function getById(id) {
 // 포스트 삭제
 export async function remove(id) {
     return getPosts().deleteOne({ _id: new ObjectId(id) })
+}
+
+// 포스트 변경
+export async function update(id, text) {
+    return getPosts().findOneAndUpdate(
+        { _id: new ObjectId(id) },
+        { $set: { text }},
+        { returnDocument: "after" }
+    ).then((result) => result)
 }
 
 
